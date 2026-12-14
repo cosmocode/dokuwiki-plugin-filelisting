@@ -52,8 +52,11 @@ class syntax_plugin_filelisting extends DokuWiki_Syntax_Plugin {
         $param = substr($match, strlen('{{filelisting'), -strlen('}}'));
         //remove '>' from the path
         $ns = strlen($param) !== 0 ? $ns = substr($param, 1) : '';
+        //presets for filter and sorting are given after '?'
+        list($ns, $query) = array_pad(explode('?', $ns, 2), 2, '');
+        parse_str($query, $presets);
 
-        return array($ns);
+        return array($ns, $presets);
     }
 
     /**
@@ -76,7 +79,8 @@ class syntax_plugin_filelisting extends DokuWiki_Syntax_Plugin {
 
             $cur_ns = getNS($INFO['id']);
 
-            list($ns) = $data;
+            //instructions cached before presets existed have no second entry
+            list($ns, $presets) = array_pad($data, 2, array());
             if (empty($ns)) {
                 $ns = $cur_ns;
             } else {
@@ -87,7 +91,7 @@ class syntax_plugin_filelisting extends DokuWiki_Syntax_Plugin {
             /** @var helper_plugin_filelisting $hlp */
             $hlp = plugin_load('helper', 'filelisting');
 
-            $renderer->doc .= $hlp->tpl_filelisting(false, $ns);
+            $renderer->doc .= $hlp->tpl_filelisting(false, $ns, $presets);
 
             return true;
         }

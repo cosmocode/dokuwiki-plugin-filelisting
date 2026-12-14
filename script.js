@@ -191,6 +191,12 @@
 
         //bind filtering to content update event
         this.$content.on('expand', $.proxy(this.applyFilter, this));
+
+        //preset from the syntax
+        if (this.options.filter) {
+            $input.val(this.options.filter);
+            this.applyFilter();
+        }
     };
 
     Filelisting.prototype.applyFilter = function() {
@@ -263,6 +269,17 @@
         this.$content.on('nsload', $.proxy(function(event, namespace) {
             this.sortBy(namespace);
         }, this));
+
+        //preset from the syntax: click the header once (ascending) or twice (descending)
+        var column = $.inArray(this.options.sort, ['name', 'size', 'date']);
+        if (column !== -1) {
+            //first th is the colspan for delete checkbox and icon
+            var $link = this.$content.find('thead th a').eq(column + 1);
+            $link.click();
+            if (this.options.order === 'desc') {
+                $link.click();
+            }
+        }
     };
 
     Filelisting.prototype.sortBy = function(namespace) {
@@ -378,7 +395,13 @@
         //sort descending label
         sortDesc: '↑',
         //confirm file deletion
-        deleteConfirm: LANG.plugins.filelisting.delete_confirm
+        deleteConfirm: LANG.plugins.filelisting.delete_confirm,
+        //initial filter
+        filter: '',
+        //initial sort column: name, size or date
+        sort: '',
+        //initial sort order: asc or desc
+        order: 'asc'
     };
 
 }(window.jQuery));
@@ -414,6 +437,10 @@ jQuery(function() {
         } else {
             instanceOptions.baseNamespace = JSINFO.namespace;
         }
+        //presets, undefined values are skipped by jQuery.extend
+        instanceOptions.filter = jQuery(this).data("filter");
+        instanceOptions.sort = jQuery(this).data("sort");
+        instanceOptions.order = jQuery(this).data("order");
         jQuery(this).dokuwiki_plugin_filelisting(instanceOptions);
     });
 
