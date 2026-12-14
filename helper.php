@@ -15,10 +15,11 @@ class helper_plugin_filelisting extends DokuWiki_Plugin {
      * Display the file listing for the current page
      *
      * @param bool $print Should the HTML be printed or returned?
+     * @param array $presets initial 'filter', 'sort' and 'order', applied by JS
      *
      * @return string
      */
-    public function tpl_filelisting($print = true, $ns = NULL) {
+    public function tpl_filelisting($print = true, $ns = NULL, $presets = array()) {
         global $INFO;
         global $lang;
 
@@ -39,7 +40,13 @@ class helper_plugin_filelisting extends DokuWiki_Plugin {
         $colgroup .= '<col style="width: 35%;">';
         $colgroup .= '</colgroup>';
 
-        $ret = '<div class="plugin__filelisting" data-namespace="' . $ns . '">';
+        $ret = '<div class="plugin__filelisting" data-namespace="' . $ns . '"';
+        foreach (array('filter', 'sort', 'order') as $key) {
+            if (isset($presets[$key]) && is_string($presets[$key])) {
+                $ret .= ' data-' . $key . '="' . hsc($presets[$key]) . '"';
+            }
+        }
+        $ret .= '>';
 
         $ret .= '<div class="plugin__filelisting_capiton">';
         $ret .= sprintf($this->getLang('files_in_namespace'), $ns_string);
